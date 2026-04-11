@@ -6,10 +6,10 @@
                     <img src="{{ asset('assets/images/veg-3/banner/3.png') }}" class="img-fluid bg-img" alt="Alimentos 100% orgánicos de la mejor calidad">
                     <div class="banner-detail p-center text-dark position-relative text-center p-0">
                         <div>
-                            <h4 class="ls-expanded text-uppercase theme-color">Prueba Nuestras Nuevas</h4>
-                            <h2 class="my-3">Bebidas · Mejor Calidad · Mejor Precio</h2>
-                            <h4 class="text-content fw-300">La mejor calidad de bebidas de HapoStore</h4>
-                            <button class="btn theme-bg-color mt-sm-4 btn-md mx-auto text-white fw-bold" onclick="location.href = '{{ route('shop.index', ['categories' => 3]) }}';">
+                            <h4 class="ls-expanded text-uppercase text-black">Otros arreglos</h4>
+                            <h2 class="my-3 text-white">Aqui en!</h2>
+                            <h4 class="text-content fw-300 text-white">Funebres 24/7</h4>
+                            <button class="btn theme-bg-color mt-sm-4 btn-md mx-auto text-white fw-bold" onclick="location.href = '{{ route('shop.index') }}';">
                                 Comprar Ahora
                             </button>
                         </div>

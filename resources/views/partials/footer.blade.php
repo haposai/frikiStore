@@ -9,29 +9,29 @@
                         <!-- Producto siempre fresco -->
                         <div class="service-box">
                             <div class="service-image">
-                                <img src="../assets/svg/product.svg" class="blur-up lazyload" alt="Productos frescos">
+                                <img src="{{ asset('assets/svg/product.svg') }}" class="blur-up lazyload" alt="Productos frescos">
                             </div>
 
                             <div class="service-detail">
-                                <h5>Productos Siempre Frescos</h5>
+                                <h5>Los mejores arreglos</h5>
                             </div>
                         </div>
 
                         <!-- Envío gratuito -->
                         <div class="service-box">
                             <div class="service-image">
-                                <img src="../assets/svg/delivery.svg" class="blur-up lazyload" alt="Envío gratis">
+                                <img src="{{ asset('assets/svg/delivery.svg') }}" class="blur-up lazyload" alt="Envío gratis">
                             </div>
 
                             <div class="service-detail">
-                                <h5>Envío en 24 horas</h5>
+                                <h5>Envíos en horas</h5>
                             </div>
                         </div>
 
                         <!-- Descuentos diarios -->
                         <div class="service-box">
                             <div class="service-image">
-                                <img src="../assets/svg/discount.svg" class="blur-up lazyload" alt="Descuentos diarios">
+                                <img src="{{ asset('assets/svg/discount.svg') }}" class="blur-up lazyload" alt="Descuentos diarios">
                             </div>
 
                             <div class="service-detail">
@@ -42,7 +42,7 @@
                         <!-- Mejor precio del mercado -->
                         <div class="service-box">
                             <div class="service-image">
-                                <img src="../assets/svg/market.svg" class="blur-up lazyload" alt="Mejor precio">
+                                <img src="{{ asset('assets/svg/market.svg') }}" class="blur-up lazyload" alt="Mejor precio">
                             </div>
 
                             <div class="service-detail">
@@ -58,9 +58,6 @@
         <div class="main-footer">
             <div class="row g-md-4 gy-sm-5 gy-2">
                 <div class="col-xxl-3 col-xl-4 col-sm-6">
-                    <a href="{{ route('home') }}" class="foot-logo">
-                        <img src="{{ asset('assets/images/logo/andercode.png') }}" class="img-fluid" alt="" style="width: 75px;">
-                    </a>
                     <p class="information-text">Visitanos en nuestras redes sociales.</p>
                     <ul class="social-icon">
                         <li>

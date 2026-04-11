@@ -4,8 +4,8 @@
             <div>
                 <div class="timer-notification text-center">
                     <h6>
-                        <strong class="me-1">¡Bienvenido a HapoStore!</strong>
-                        Disfruta de nuevas ofertas y regalos todos los días en los fines de semana.
+                        <strong class="me-1">¡Bienvenido a Funebres 24/7!</strong>
+                        Te acompañamos en cada momento.
                         <strong class="ms-1">Muchas por Comprar</strong>
                     </h6>
                 </div>
@@ -14,7 +14,7 @@
             <div>
                 <div class="timer-notification text-center">
                     <h6>
-                        ¡Algo que te encanta ahora está en oferta!
+                        ¡Mira nuestros arreglos aqui!
                         <a href="{{ url('shop-left-sidebar') }}" class="text-white">¡Compra Ahora!</a>
                     </h6>
                 </div>

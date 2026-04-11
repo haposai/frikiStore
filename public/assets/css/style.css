@@ -3,13 +3,18 @@
     --theme-color-rgb: 217, 159, 70
 }
 
-.theme-color-2 {
+.theme-color-20 {
     --theme-color: #0baf9a;
     --theme-color-rgb: 11, 175, 154
 }
 
+.theme-color-2 {
+    --theme-color: #111111;
+    --theme-color-rgb: 17, 17, 17
+}
+
 .theme-color-3 {
-    --theme-color: #239698;
+    --theme-color: #1e787a;
     --theme-color-rgb: 35, 150, 152
 }
 

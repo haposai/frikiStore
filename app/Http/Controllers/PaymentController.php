@@ -16,6 +16,10 @@ use Stripe\Checkout\Session;
 use Stripe\Checkout\Session as StripeSession;
 use Stripe\PaymentIntent;
 
+use MercadoPago\MercadoPagoConfig;
+use MercadoPago\Client\Preference\PreferenceClient;
+use MercadoPago\Client\Payment\PaymentClient;
+
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OrderConfirmationMail;
 
@@ -55,170 +59,155 @@ class PaymentController extends Controller
     }
 
     public function checkout(Request $request){
-        Stripe::setApiKey(config('services.stripe.secret'));
+        MercadoPagoConfig::setAccessToken(config('services.mercadopago.token'));
 
         $request->validate([
             'user_address_id' => 'required|exists:shipping_addresses,id',
         ]);
 
-        $cart = Cart::where('user_id',auth()->id())->with('product')->get();
+        $cart = Cart::where('user_id', auth()->id())->with('product')->get();
 
-        if($cart->isEmpty()){
-            return redirect()->back()->with('error','Tu carrito está vacío');
+        if ($cart->isEmpty()) {
+            return redirect()->back()->with('error', 'Tu carrito está vacío');
         }
 
-        // Guardamos la dirección en sesión para usarla después
         session(['user_address_id' => $request->user_address_id]);
 
-        $lineItems = [];
+        $items = [];
 
         foreach ($cart as $item) {
-            $lineItems[] =[
-                'price_data' => [
-                    'currency' => 'usd',
-                    'product_data' => [
-                        'name' => $item->product->name,
-                    ],
-                    'unit_amount' => intval($item->price * 100),
-                ],
-                'quantity' => $item->quantity,
+            $items[] = [
+                "title" => $item->product->name,
+                "quantity" => $item->quantity,
+                "unit_price" => (float)$item->price,
+                "currency_id" => "USD"
             ];
         }
 
-        // Agregar envío como ítem adicional
-        $lineItems[] = [
-            'price_data' => [
-                'currency' => 'usd',
-                'product_data' => ['name' => 'Envío'],
-                'unit_amount' => 690, // 6.90 USD en centavos
-            ],
-            'quantity' => 1,
+        // Envío
+        $items[] = [
+            "title" => "Envío",
+            "quantity" => 1,
+            "unit_price" => 6.90,
+            "currency_id" => "USD"
         ];
 
-        $session = Session::create([
-            'payment_method_types' => ['card'],
-            'line_items' => $lineItems,
-            'mode' => 'payment',
-            'success_url' => route('checkout.success'),
-            'cancel_url' => route('checkout.cancel')
-        ]);
-
-        session(['stripe_session_id' => $session->id]);
-
-        return redirect($session->url);
-    }
-
-    public function success()
-    {
-        $user = auth()->user();
-        Log::info('🔁 Iniciando success() para el usuario ID: ' . $user->id);
-
-        $cart = Cart::where('user_id', $user->id)->with('product')->get();
-        Log::info('🛒 Items en el carrito: ' . $cart->count());
-
-        $addressId = session('user_address_id');
-        Log::info('📦 Dirección seleccionada ID: ' . $addressId);
-
-        if (!$addressId || $cart->isEmpty()) {
-            Log::warning('❌ Dirección no encontrada o carrito vacío');
-            return redirect()->route('home')->with('error', 'No se pudo procesar el pedido.');
-        }
-
-        $shippingCost = 6.90;
-        $subTotal = $cart->sum(fn($item) => $item->price * $item->quantity);
-        $total = $subTotal + $shippingCost;
-
-        Log::info("💰 Subtotal: $subTotal | Envío: $shippingCost | Total: $total");
-
-        DB::beginTransaction();
+        $client = new PreferenceClient();
 
         try {
-            // Crear la orden
-            $order = Order::create([
-                'user_id' => $user->id,
-                'user_address_id' => $addressId,
-                'total_price' => $total,
-                'status' => 'paid',
+            $preference = $client->create([
+                "items" => $items,
+                "back_urls" => [
+                    "success" => "https://pantomime-recipient-spongy.ngrok-free.dev/hapostore/public/checkout/success",
+                    "failure" => "https://pantomime-recipient-spongy.ngrok-free.dev/hapostore/public/checkout/cancel",
+                    "pending" => "https://pantomime-recipient-spongy.ngrok-free.dev/hapostore/public/checkout/pending",
+                ],
+                "auto_return" => "approved",
             ]);
-            Log::info('📝 Orden creada con ID: ' . $order->id);
-
-            // Agregar productos
-            foreach ($cart as $item) {
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $item->product_id,
-                    'quantity' => $item->quantity,
-                    'price' => $item->price,
-                    'subtotal' => $item->price * $item->quantity,
-                ]);
-                Log::info("➕ Producto agregado: {$item->product->name} x {$item->quantity}");
-            }
-
-            // Vaciar carrito
-            Cart::where('user_id', $user->id)->delete();
-            Log::info('🗑️ Carrito vaciado');
-
-            DB::commit();
-            session()->forget('user_address_id');
-            Log::info('✅ Pedido finalizado correctamente');
-
-            // 1. Recuperar el session_id
-            $stripeSessionId = session('stripe_session_id');
-            if (!$stripeSessionId) {
-                throw new \Exception('No se encontró el Stripe Session ID en sesión.');
-            }
-
-            // 2. Obtener la sesión de Stripe
-            Stripe::setApiKey(config('services.stripe.secret'));
-            $stripeSession = StripeSession::retrieve($stripeSessionId);
-
-            // 3. Obtener detalles del pago (payment intent)
-            $paymentIntent = PaymentIntent::retrieve($stripeSession->payment_intent);
-
-            // 4. Crear el registro en payments
-            Payment::create([
-                'order_id' => $order->id,
-                'payment_method' => 'stripe',
-                'amount' => ($paymentIntent->amount_received / 100), // Stripe usa centavos
-                'transaction_id' => $paymentIntent->id,
-                'transaction_json' => json_encode($paymentIntent->toArray()),
-                'status' => $paymentIntent->status === 'succeeded' ? 'completed' : 'failed',
+        } catch (\MercadoPago\Exceptions\MPApiException $e) {
+            dd([
+                'status' => $e->getApiResponse()->getStatusCode(),
+                'content' => $e->getApiResponse()->getContent()
             ]);
-
-            Log::info('💳 Pago registrado con éxito: ' . $paymentIntent->id);
-
-            Mail::to($user->email)->send(new OrderConfirmationMail($order));
-            Log::info('📧 Correo de confirmación enviado a ' . $user->email);
-
-            // 💬 Enviar mensaje WhatsApp
-            $whatsapp = new WhatsappService();
-
-            $message = "*¡Hola {$user->name}!*\n\n";
-            $message .= "🧾 *Gracias por tu compra en " . config('app.name') . "*\n";
-            $message .= "📌 *Orden #{$order->id}* - Total: *$" . number_format($order->total_price, 2) . "*\n\n";
-            $message .= "*🛒 Detalles de tu pedido:*\n";
-
-            foreach ($order->orderItems as $item) {
-                $productName = $item->product->name ?? 'Envío';
-                $message .= "- {$productName} x{$item->quantity} - $" . number_format($item->subtotal, 2) . "\n";
-            }
-
-            $message .= "\n📦 Tu pedido está en camino.\n";
-            $message .= "¡Gracias por confiar en nosotros! 🙌";
-
-            $whatsapp->sendMessage($user->phone, $message);
-            Log::info('📲 WhatsApp enviado a ' . $user->phone);
-
-            return view('cart.success', compact('order'));
-
         } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('❌ Error al guardar el pedido: ' . $e->getMessage());
-            return redirect()->route('checkout.cancel')->with('error', 'Error al registrar el pedido.');
+            dd($e->getApiResponse()->getContent());
         }
+        // Guardamos el ID de la preferencia
+        session(['mp_preference_id' => $preference->id]);
+
+        return redirect($preference->init_point); // Redirige a Mercado Pago
+    }
+
+    public function success(Request $request)
+        {
+            $user = auth()->user();
+
+            $paymentId = $request->get('payment_id');
+
+            if (!$paymentId) {
+                return redirect()->route('home')->with('error', 'Pago no válido');
+            }
+
+            MercadoPagoConfig::setAccessToken(config('services.mercadopago.token'));
+
+            $paymentClient = new PaymentClient();
+            $payment = $paymentClient->get($paymentId);
+
+            if ($payment->status !== 'approved') {
+                return redirect()->route('checkout.cancel')->with('error', 'Pago no aprobado');
+            }
+
+            $cart = Cart::where('user_id', $user->id)->with('product')->get();
+            $addressId = session('user_address_id');
+
+            if (!$addressId || $cart->isEmpty()) {
+                return redirect()->route('home')->with('error', 'Error en el pedido');
+            }
+
+            $shippingCost = 6.90;
+            $subTotal = $cart->sum(fn($item) => $item->price * $item->quantity);
+            $total = $subTotal + $shippingCost;
+
+            DB::beginTransaction();
+
+            try {
+                $order = Order::create([
+                    'user_id' => $user->id,
+                    'user_address_id' => $addressId,
+                    'total_price' => $total,
+                    'status' => 'paid',
+                ]);
+
+                foreach ($cart as $item) {
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $item->product_id,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'subtotal' => $item->price * $item->quantity,
+                    ]);
+                }
+
+                Cart::where('user_id', $user->id)->delete();
+
+                DB::commit();
+                session()->forget('user_address_id');
+
+                // 💳 Guardar pago
+                Payment::create([
+                    'order_id' => $order->id,
+                    'payment_method' => 'mercadopago',
+                    'amount' => $payment->transaction_amount,
+                    'transaction_id' => $payment->id,
+                    'transaction_json' => json_encode($payment),
+                    'status' => $payment->status,
+                ]);
+
+                // 📧 Email
+                Mail::to($user->email)->send(new OrderConfirmationMail($order));
+
+                // 📲 WhatsApp (igual que tu código)
+                $whatsapp = new WhatsappService();
+
+                $message = "*¡Hola {$user->name}!*\n\n";
+                $message .= "🧾 *Gracias por tu compra*\n";
+                $message .= "📌 Orden #{$order->id} - Total: $" . number_format($order->total_price, 2);
+
+                $whatsapp->sendMessage($user->phone, $message);
+
+                return view('cart.success', compact('order'));
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return redirect()->route('checkout.cancel')->with('error', 'Error al procesar el pedido');
+            }
     }
 
     public function cancel(){
         return view('cart.cancel');
     }
+
+    public function pending(){
+    return view('cart.pending');
+}
 }

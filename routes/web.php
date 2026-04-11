@@ -64,7 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout/stripe', [PaymentController::class, 'checkout'])->name('stripe.checkout');
     Route::get('/checkout/success', [PaymentController::class, 'success'])->name('checkout.success');
     Route::get('/checkout/cancel', [PaymentController::class, 'cancel'])->name('checkout.cancel');
-
+    Route::get('/checkout/pending', [PaymentController::class, 'pending'])->name('checkout.pending');
     Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
 
     Route::post('/dashboard/address', [ShippingAddressController::class, 'storeAddress'])->name('address.store');

@@ -10,7 +10,7 @@
                             <div class="newsletter-detail p-center-left text-white">
                                 <div>
                                     <h2>Únete a nuestra comunidad</h2>
-                                    <h4>Regístrate ahora y accede a ofertas exclusivas, novedades y beneficios especiales para nuestros clientes.</h4>
+                                    <h4>Regístrate ahora y accede a descuentos exclusivos para nuestros clientes.</h4>
                                     <button onclick="location.href = '{{ url('register') }}';" class="btn bg-white theme-color btn-md fw-500 mt-3">
                                         Registrarse Ahora
                                     </button>
@@ -20,7 +20,7 @@
 
                         <div class="col-xxl-4 col-xl-5 d-xl-block d-none">
                             <div class="shape-box">
-                                <img src="{{ asset('assets/images/veg-3/shape/basket.png') }}" alt="Canasta de productos" class="img-fluid image-1">
+                                <img src="{{ asset('assets/images/veg-3/shape/basket.png') }}" style="width:700px; height:390px;" alt="Canasta de productos" class="img-fluid image-1">
                             </div>
                         </div>
                     </div>

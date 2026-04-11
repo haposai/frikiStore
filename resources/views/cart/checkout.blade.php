@@ -170,7 +170,7 @@
                 <div class="right-side-summery-box">
 
                     @php
-                        $shippingCost = 6.90;
+                        $shippingCost = 49.90;
                         $subTotal = $cartItems->sum('sub_total');
                         $total = $subTotal + $shippingCost;
                     @endphp

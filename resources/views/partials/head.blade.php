@@ -2,9 +2,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="E-Commerce HapoStore - Tu tienda en línea">
-<meta name="keywords" content="eCommerce, tienda en línea, compras, HapoStore">
-<meta name="author" content="HapoStore">
+<meta name="description" content="E-Commerce Funebres 24/7 - Tu tienda en línea">
+<meta name="keywords" content="eCommerce, tienda en línea, compras, Funebres 24/7">
+<meta name="author" content="Funebres 24/7">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <!-- Ícono del sitio -->
 <link rel="icon" href="{{ asset('assets/images/favicon/4.png') }}" type="image/x-icon">

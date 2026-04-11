@@ -46,7 +46,7 @@ class OrderConfirmationMail extends Mailable
                     ->markdown('emails.order-confirmation')
                     ->with([
                         'order' => $this->order,
-                        'support_email' => 'ecoommerce.andercode@anderson-bastidas.com',
+                        'support_email' => 'ecoommerce.andercode@hapostore.com',
                     ]);
     }
 }

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'mercadopago' => [
+        'token' => env('MERCADOPAGO_ACCESS_TOKEN'),
+        'secret' => env('MERCADOPAGO_PUBLIC_KEY'),
+    ]
+
 ];
